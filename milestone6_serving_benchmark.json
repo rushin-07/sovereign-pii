@@ -1,0 +1,9 @@
+{
+  "num_documents": 100,
+  "total_time_seconds": 1.23,
+  "avg_latency_ms": 12.32,
+  "throughput_docs_per_sec": 81.2,
+  "cost_per_1000_docs_inr": 0.01,
+  "cloud_api_cost_comparison_inr": 25.0,
+  "savings_multiplier": "2,500x cheaper than cloud APIs"
+}

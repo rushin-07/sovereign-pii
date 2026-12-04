@@ -1,0 +1,13 @@
+{
+  "model_name": "bert-base-multilingual-cased",
+  "overall_precision": 0.6616265750286369,
+  "overall_recall": 0.7011410536537994,
+  "overall_f1": 0.6808109382366808,
+  "baseline_recall": 0.5491,
+  "per_language_recall": {
+    "en": 0.7393462077894055,
+    "hi": 0.7881983169421068,
+    "ta": 0.7101882808375858
+  },
+  "passed": true
+}

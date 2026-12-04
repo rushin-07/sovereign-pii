@@ -1,0 +1,40 @@
+# Virtual environments & Python build artifacts
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Model weights & training artifacts (hosted on Hugging Face Hub, not Git)
+indian_pii_muril_model/
+indian_pii_7lang_model/
+conll2003_bert_output/
+tmp_trainer/
+data/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.mp4
+
+# Private workspace outreach / local scratch files
+sme_outreach_emails.json
+sme_send_log.json
+sme_bodies/
+send_sme_batch.py
+send_sme_batch.ps1
+batch_launcher.py
+generate_body_files.py
+make_dashboard.py
+test_ps1.ps1
+CONTACT_DIRECTORY.md
+OUTREACH_MESSAGES.md
+OUTREACH_TRACKER.md
+Razorpay_PII_Benchmark_Brief.md
+audit_report.json
+.env
+*.log

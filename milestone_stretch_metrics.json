@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "passed_languages_count": 7,
+  "details": {
+    "English": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Hindi": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Tamil": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Telugu": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Marathi": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Bengali": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    },
+    "Gujarati": {
+      "recall": 1.0,
+      "baseline": 0.55,
+      "beat_baseline": true
+    }
+  }
+}

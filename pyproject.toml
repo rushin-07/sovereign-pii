@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sovereign-pii"
+version = "2.0.0"
+description = "Air-Gapped, High-Speed Indian PII Defense & AI Token Gateway for DPDP Act Compliance"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Rushin Kamani", email = "rushinkamani26@gmail.com" }]
+license = { text = "Apache-2.0" }
+keywords = ["pii", "dpdp", "india", "aadhaar", "pan", "litellm", "portkey", "guardrail", "ner", "privacy"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
+]
+dependencies = [
+    "torch>=2.0.0",
+    "transformers>=4.40.0",
+    "safetensors>=0.4.0"
+]
+
+[project.optional-dependencies]
+gateway = ["litellm>=1.30.0", "portkey-ai>=0.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/rushin-07/sovereign-pii"
+Repository = "https://github.com/rushin-07/sovereign-pii"
+Documentation = "https://github.com/rushin-07/sovereign-pii#readme"
+
+[tool.setuptools.packages.find]
+include = ["sovereign_pii*"]

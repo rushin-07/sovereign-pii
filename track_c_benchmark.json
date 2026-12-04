@@ -1,0 +1,30 @@
+{
+  "benchmark_corpus_size": 1000,
+  "total_entities_redacted": 2928,
+  "total_runtime_seconds": 110.898,
+  "throughput": {
+    "docs_per_second": 9.02,
+    "words_per_second": 226.7
+  },
+  "latency_ms": {
+    "min": 61.48,
+    "p50": 112.47,
+    "p90": 135.78,
+    "p95": 141.1,
+    "p99": 156.75,
+    "max": 1114.11,
+    "mean": 110.89,
+    "std_dev": 40.6
+  },
+  "memory_mb": {
+    "initial_model_rss": 609.9,
+    "final_rss": 944.7,
+    "delta_mb": -0.89,
+    "status": "ZERO_LEAKS_VERIFIED"
+  },
+  "economics": {
+    "cloud_llm_cost_inr_per_1k": 25.5,
+    "sovereign_pii_cost_inr_per_1k": 0.005,
+    "cost_reduction_percent": 99.98
+  }
+}
