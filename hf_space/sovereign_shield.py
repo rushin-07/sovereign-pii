@@ -8,7 +8,7 @@ from typing import List, Dict, Any, Tuple, Optional, Set, Iterable
 import torch
 from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
 
-DEFAULT_HF_REPO = "rushinkamani/sovereign-pii-indic-v1"
+DEFAULT_HF_REPO = "rushin07/sovereign-pii-indic-v1"
 
 
 class MaskingStrategy(str, Enum):

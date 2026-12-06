@@ -4,7 +4,7 @@ import time
 import gradio as gr
 from sovereign_shield import SovereignShield, MaskingStrategy
 
-DEFAULT_HF_MODEL = "rushinkamani/sovereign-pii-indic-v1"
+DEFAULT_HF_MODEL = "rushin07/sovereign-pii-indic-v1"
 
 # Discover local model weights or fall back to fine-tuned HF Hub repo (never untrained base model)
 LOCAL_PATHS = [

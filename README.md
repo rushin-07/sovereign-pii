@@ -2,6 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![Hugging Face Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-rushin07%2Fsovereign--pii--indic--v1-yellow.svg)](https://huggingface.co/rushin07/sovereign-pii-indic-v1)
 [![DPDP Ready](https://img.shields.io/badge/Compliance-DPDP%202027-green.svg)](https://www.meity.gov.in)
 [![Air-Gapped](https://img.shields.io/badge/Egress-0%20Bytes%20Local-emerald.svg)](https://github.com/rushin-07/sovereign-pii)
 
