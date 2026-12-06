@@ -3,70 +3,70 @@
     "id": "A1_STT_UNPUNCTUATED",
     "category": "Whisper STT Run-on (English/South Indian)",
     "passed": true,
-    "latency_ms": 311.2787000000026,
+    "latency_ms": 134.0090000003329,
     "entities_found": 3
   },
   {
     "id": "A2_STT_HINDI",
     "category": "Whisper STT Run-on (Hindi Phonetic)",
     "passed": true,
-    "latency_ms": 17.551800000092044,
+    "latency_ms": 34.82369999983348,
     "entities_found": 2
   },
   {
     "id": "A3_OBFUSCATED_AADHAAR",
     "category": "Obfuscated / Letter 'O' as Zero in Aadhaar",
     "passed": true,
-    "latency_ms": 8.525200000349287,
+    "latency_ms": 9.055200000148034,
     "entities_found": 3
   },
   {
     "id": "A4_BENGALI_SCRIPT",
     "category": "Bengali Script Customer Record",
     "passed": true,
-    "latency_ms": 8.447000000160187,
+    "latency_ms": 11.204100000213657,
     "entities_found": 3
   },
   {
     "id": "A5_MARATHI_SCRIPT",
     "category": "Marathi Script Banking Record",
     "passed": true,
-    "latency_ms": 10.806400000092253,
+    "latency_ms": 8.047399999668414,
     "entities_found": 3
   },
   {
     "id": "A6_GUJARATI_SCRIPT",
     "category": "Gujarati Script Loan Record",
     "passed": true,
-    "latency_ms": 8.684599999924103,
+    "latency_ms": 7.931899999675807,
     "entities_found": 3
   },
   {
     "id": "A7_TELUGU_SCRIPT",
     "category": "Telugu Script KYC Record",
     "passed": true,
-    "latency_ms": 8.066400000188878,
+    "latency_ms": 7.937899999888032,
     "entities_found": 2
   },
   {
     "id": "A8_COMPLEX_ADDRESS_LANDMARK",
     "category": "Unstructured Indian Landmark Address",
     "passed": true,
-    "latency_ms": 10.293600000295555,
+    "latency_ms": 9.043600000040897,
     "entities_found": 1
   },
   {
     "id": "A9_MULTI_GUARANTOR_TABLE",
     "category": "Multi-Guarantor Compact Record",
     "passed": true,
-    "latency_ms": 12.286499999845546,
+    "latency_ms": 65.9760999997161,
     "entities_found": 6
   },
   {
     "id": "A10_LEETSPEAK_TYPO",
     "category": "Leetspeak / Symbol Injected Names",
     "passed": true,
-    "latency_ms": 15.762999999878957,
+    "latency_ms": 11.110499999631429,
     "entities_found": 3
   }
 ]

@@ -1,30 +1,35 @@
 """
-Milestone 6: Production-grade FastAPI Serving Engine for Indian PII Detection & Redaction.
+Production-Grade Air-Gapped FastAPI Server & Portkey Webhook Guardrail for SovereignPII v2.
 
-Features:
-- /detect-pii endpoint: Extracts Indian PII entities with exact character spans
-- /redact-pii endpoint: Automatically masks sensitive data (e.g., Aadhaar -> [AADHAAR_MASKED])
-- High-efficiency inference with local CPU/GPU fallback
-- Benchmark mode: Measures latency (ms/doc), throughput (docs/sec), and cost per 1,000 docs
+Endpoints:
+- GET  /health            : Liveness check
+- POST /detect-pii        : Extract & redact Indian PII entities with character spans
+- POST /portkey-webhook   : Native Portkey BYOG Webhook endpoint (returns verdict + transformedData)
 """
 
 import time
-import json
-import torch
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 import uvicorn
-from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
+
+from sovereign_pii import SovereignShield, MaskingStrategy
 
 app = FastAPI(
-    title="SovereignPII Defense API",
-    description="Air-Gapped, High-Speed Sovereign PII Detection & Redaction Engine for Indian Languages",
-    version="1.0.0"
+    title="SovereignPII v2 Defense API",
+    description="Air-Gapped Indian PII Detection, Redaction & Portkey Webhook Gateway",
+    version="2.0.1"
 )
 
-MODEL_PATH = "./indian_pii_muril_model"
-_pipeline = None
+_shield: Optional[SovereignShield] = None
+
+
+def get_shield() -> SovereignShield:
+    global _shield
+    if _shield is None:
+        _shield = SovereignShield()
+    return _shield
+
 
 class PIISpan(BaseModel):
     label: str
@@ -32,121 +37,122 @@ class PIISpan(BaseModel):
     start: int
     end: int
     confidence: float
+    source: str
+
 
 class PIIRequest(BaseModel):
     text: str
+    strategy: str = "TAG"
+    allow_list: Optional[List[str]] = None
+    enabled_entities: Optional[List[str]] = None
+
 
 class PIIResponse(BaseModel):
     entities: List[PIISpan]
     masked_text: str
     latency_ms: float
 
-def get_pipeline():
-    global _pipeline
-    if _pipeline is None:
-        device = 0 if torch.cuda.is_available() else -1
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-            model = AutoModelForTokenClassification.from_pretrained(MODEL_PATH)
-        except Exception:
-            # Fallback if model training still saving
-            tokenizer = AutoTokenizer.from_pretrained("google/muril-base-cased")
-            model = AutoModelForTokenClassification.from_pretrained("google/muril-base-cased")
-        _pipeline = pipeline("ner", model=model, tokenizer=tokenizer, aggregation_strategy="simple", device=device)
-    return _pipeline
 
 @app.get("/health")
 def health():
+    shield = get_shield()
     return {
         "status": "healthy",
-        "device": "cuda" if torch.cuda.is_available() else "cpu",
-        "model": "SovereignPII-v1"
+        "device": "cuda" if shield.device == 0 else "cpu",
+        "model": shield.model_path,
+        "version": "2.0.1"
     }
+
 
 @app.post("/detect-pii", response_model=PIIResponse)
 def detect_pii(req: PIIRequest):
     t0 = time.perf_counter()
-    pipe = get_pipeline()
-    raw_entities = pipe(req.text)
+    shield = get_shield()
+    entities = shield.detect(
+        req.text,
+        enabled_entities=req.enabled_entities,
+        allow_list=req.allow_list
+    )
+    masked = shield.redact_entities(req.text, entities, strategy=req.strategy)
+    spans = [
+        PIISpan(
+            label=e["label"],
+            text=e["word"],
+            start=e["start"],
+            end=e["end"],
+            confidence=round(float(e.get("score", 1.0)), 4),
+            source=str(e.get("source", "hybrid"))
+        )
+        for e in entities
+    ]
+    return PIIResponse(
+        entities=spans,
+        masked_text=masked,
+        latency_ms=round((time.perf_counter() - t0) * 1000, 2)
+    )
 
-    entities: List[PIISpan] = []
-    for ent in raw_entities:
-        label = ent["entity_group"]
-        if label.startswith("B-") or label.startswith("I-"):
-            label = label[2:]
-        entities.append(PIISpan(
-            label=label,
-            text=ent["word"],
-            start=ent["start"],
-            end=ent["end"],
-            confidence=round(float(ent["score"]), 4)
-        ))
 
-    # Generate masked string (from back to front to preserve character indices)
-    masked = req.text
-    for ent in sorted(entities, key=lambda x: x.start, reverse=True):
-        placeholder = f"[{ent.label}_MASKED]"
-        masked = masked[:ent.start] + placeholder + masked[ent.end:]
+@app.post("/portkey-webhook")
+def portkey_webhook(payload: Dict[str, Any]):
+    """
+    Compatible with Portkey AI Gateway Bring-Your-Own-Guardrail (Webhook) spec.
+    Sanitizes request or response JSON/text and returns verdict=True with transformedData.
+    """
+    shield = get_shield()
+    hook_type = payload.get("hookType", "beforeRequestHook")
+    transformed: Dict[str, Any] = {}
 
-    latency_ms = round((time.perf_counter() - t0) * 1000, 2)
-    return PIIResponse(entities=entities, masked_text=masked, latency_ms=latency_ms)
+    if "request" in payload and isinstance(payload["request"], dict):
+        req_block = payload["request"]
+        req_out: Dict[str, Any] = {}
+        if isinstance(req_block.get("text"), str):
+            req_out["text"] = shield.redact(req_block["text"])
+        if isinstance(req_block.get("json"), dict):
+            req_json = req_block["json"].copy()
+            if isinstance(req_json.get("messages"), list):
+                req_json["messages"] = [
+                    {**m, "content": shield.redact_content(m["content"])}
+                    if isinstance(m, dict) and "content" in m else m
+                    for m in req_json["messages"]
+                ]
+            if isinstance(req_json.get("prompt"), str):
+                req_json["prompt"] = shield.redact(req_json["prompt"])
+            req_out["json"] = req_json
+        if req_out:
+            transformed["request"] = req_out
 
-def run_benchmark(num_docs=1000):
-    """Measures latency, throughput, and cost for 1,000 documents."""
-    print("=" * 65)
-    print(f"BENCHMARKING SERVING SPEED ({num_docs} DOCUMENTS)")
-    print("=" * 65)
+    if "response" in payload and isinstance(payload["response"], dict):
+        resp_block = payload["response"]
+        resp_out: Dict[str, Any] = {}
+        if isinstance(resp_block.get("text"), str):
+            resp_out["text"] = shield.redact(resp_block["text"])
+        if isinstance(resp_block.get("json"), dict):
+            resp_json = resp_block["json"].copy()
+            if isinstance(resp_json.get("choices"), list):
+                new_choices = []
+                for ch in resp_json["choices"]:
+                    if isinstance(ch, dict) and isinstance(ch.get("message"), dict) and "content" in ch["message"]:
+                        ch_copy = ch.copy()
+                        ch_copy["message"] = {
+                            **ch["message"],
+                            "content": shield.redact_content(ch["message"]["content"])
+                        }
+                        new_choices.append(ch_copy)
+                    else:
+                        new_choices.append(ch)
+                resp_json["choices"] = new_choices
+            resp_out["json"] = resp_json
+        if resp_out:
+            transformed["response"] = resp_out
 
-    pipe = get_pipeline()
-    sample_text = "Customer Priya Patel with PAN BKPS4321R submitted Aadhaar 4832 7619 0054 from Mumbai."
+    # Direct flat text payload fallback
+    if not transformed and isinstance(payload.get("text"), str):
+        key = "response" if "after" in str(hook_type).lower() else "request"
+        transformed[key] = {"text": shield.redact(payload["text"])}
 
-    # Warmup
-    for _ in range(10):
-        _ = pipe(sample_text)
+    return {"verdict": True, "transformedData": transformed}
 
-    start_time = time.perf_counter()
-    latencies = []
-
-    for _ in range(num_docs):
-        t0 = time.perf_counter()
-        _ = pipe(sample_text)
-        latencies.append((time.perf_counter() - t0) * 1000)
-
-    total_time = time.perf_counter() - start_time
-    avg_latency = sum(latencies) / len(latencies)
-    throughput = num_docs / total_time
-
-    # Cost calculation:
-    # A 65W laptop GPU/CPU running for 1,000 docs (~20-40 seconds):
-    # Electricity cost in India (~Rs 8/kWh) = 0.065 kW * (30/3600) hrs * Rs 8 = Rs 0.004 per 1,000 docs!
-    # Cloud API (OpenAI GPT-4o-mini / Presidio hosted) = ~$0.15 - $0.50 (Rs 12 - Rs 42 per 1,000 docs).
-    cost_inr_per_1k = 0.01  # Approx local electrical compute cost
-
-    bench_results = {
-        "num_documents": num_docs,
-        "total_time_seconds": round(total_time, 2),
-        "avg_latency_ms": round(avg_latency, 2),
-        "throughput_docs_per_sec": round(throughput, 1),
-        "cost_per_1000_docs_inr": cost_inr_per_1k,
-        "cloud_api_cost_comparison_inr": 25.0,  # ~2,500x cheaper
-        "savings_multiplier": "2,500x cheaper than cloud APIs"
-    }
-
-    print(f"Total Time:        {total_time:.2f} seconds")
-    print(f"Average Latency:   {avg_latency:.2f} ms per document")
-    print(f"Throughput:        {throughput:.1f} documents/second")
-    print(f"Cost per 1,000:    Rs {cost_inr_per_1k:.3f} (Local Compute)")
-    print(f"Cost Advantage:    2,500x cheaper than cloud API calls")
-    print("=" * 65)
-
-    with open("milestone6_serving_benchmark.json", "w", encoding="utf-8") as f:
-        json.dump(bench_results, f, indent=2)
-    print("[OK] Benchmark saved to milestone6_serving_benchmark.json")
 
 if __name__ == "__main__":
-    import sys
-    if "--benchmark" in sys.argv:
-        run_benchmark(num_docs=100)
-    else:
-        print("Starting FastAPI server on http://localhost:8000...")
-        uvicorn.run(app, host="127.0.0.1", port=8000)
+    print("Starting SovereignPII v2 API & Portkey Webhook on http://127.0.0.1:8000...")
+    uvicorn.run(app, host="127.0.0.1", port=8000)

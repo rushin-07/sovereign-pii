@@ -1,16 +1,24 @@
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from .shield import SovereignShield
 
+try:
+    from litellm.integrations.custom_guardrail import CustomGuardrail as _LiteLLMBase
+    _HAS_LITELLM_BASE = True
+except ImportError:
+    class _LiteLLMBase:  # type: ignore[no-redef]
+        def __init__(self, **kwargs):
+            pass
 
-class SovereignPIILiteLLMGuardrail:
+    _HAS_LITELLM_BASE = False
+
+
+class SovereignPIILiteLLMGuardrail(_LiteLLMBase):
     """
     Native LiteLLM Custom Guardrail for Indian PII Protection & DPDP Compliance.
 
-    Usage in LiteLLM:
-       import litellm
-       from sovereign_pii import SovereignPIILiteLLMGuardrail
-
-       litellm.input_callbacks = [SovereignPIILiteLLMGuardrail(strategy="TAG")]
+    Supports BOTH:
+      1. LiteLLM Proxy (`config.yaml` via `CustomGuardrail.apply_guardrail`)
+      2. Direct LiteLLM Python SDK callbacks (`litellm.callbacks = [...]`)
     """
 
     def __init__(
@@ -19,8 +27,13 @@ class SovereignPIILiteLLMGuardrail:
         allow_list: Optional[List[str]] = None,
         enabled_entities: Optional[List[str]] = None,
         model_path: Optional[str] = None,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        guardrail_name: str = "sovereign-indian-pii",
+        **kwargs
     ):
+        if _HAS_LITELLM_BASE:
+            super().__init__(guardrail_name=guardrail_name, **kwargs)
+        self.guardrail_name = guardrail_name
         self.shield = SovereignShield(
             model_path=model_path,
             strategy=strategy,
@@ -28,6 +41,30 @@ class SovereignPIILiteLLMGuardrail:
             enabled_entities=set(enabled_entities) if enabled_entities is not None else None,
             device=device
         )
+
+    async def apply_guardrail(
+        self,
+        inputs: Dict[str, Any],
+        request_data: Optional[Dict[str, Any]] = None,
+        input_type: Literal["request", "response"] = "request",
+        logging_obj: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """LiteLLM Proxy unified guardrail entrypoint (redacts texts & structured messages)."""
+        if not inputs or not isinstance(inputs, dict):
+            return inputs
+
+        if isinstance(inputs.get("texts"), list):
+            inputs["texts"] = [
+                self.shield.redact(t) if isinstance(t, str) else t
+                for t in inputs["texts"]
+            ]
+
+        if isinstance(inputs.get("structured_messages"), list):
+            for msg in inputs["structured_messages"]:
+                if isinstance(msg, dict) and "content" in msg:
+                    msg["content"] = self.shield.redact_content(msg["content"])
+
+        return inputs
 
     async def async_pre_call_hook(
         self,

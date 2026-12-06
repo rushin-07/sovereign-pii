@@ -8,7 +8,7 @@ from .shield import SovereignShield, MaskingStrategy
 from .litellm_guardrail import SovereignPIILiteLLMGuardrail
 from .portkey_guardrail import SovereignPIIPortkeyGuardrail
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 __author__ = "Rushin Kamani"
 __license__ = "Apache-2.0"
 

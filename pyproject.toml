@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sovereign-pii"
-version = "2.0.0"
+version = "2.0.1"
 description = "Air-Gapped, High-Speed Indian PII Defense & AI Token Gateway for DPDP Act Compliance"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,6 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gateway = ["litellm>=1.30.0", "portkey-ai>=0.1.0"]
+api = ["fastapi>=0.110.0", "uvicorn>=0.27.0"]
 
 [project.urls]
 Homepage = "https://github.com/rushin-07/sovereign-pii"

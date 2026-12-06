@@ -39,8 +39,18 @@ print(clean)
 
 ## AI Gateway Guardrail Integrations
 
-### 1. LiteLLM (`pre_call_hook` & `async_pre_call_hook`)
-Intercepts OpenAI chat messages, multimodal content blocks, and prompts locally before LiteLLM dispatches them to upstream providers:
+### 1. LiteLLM (Proxy `config.yaml` & Python SDK)
+Supports both LiteLLM Proxy `CustomGuardrail` (`apply_guardrail`) and Python SDK callbacks (`pre_call_hook` / `async_pre_call_hook`):
+
+```yaml
+# config.yaml (LiteLLM Proxy)
+guardrails:
+  - guardrail_name: "sovereign-indian-pii"
+    litellm_params:
+      guardrail: sovereign_pii.litellm_guardrail.SovereignPIILiteLLMGuardrail
+      mode: "pre_call"
+      default_on: true
+```
 
 ```python
 import litellm
@@ -50,8 +60,8 @@ guardrail = SovereignPIILiteLLMGuardrail(strategy="TAG")
 litellm.callbacks = [guardrail]
 ```
 
-### 2. Portkey.ai (`process_input` & `process_output`)
-Keep conversation coherence with deterministic `HASH` pseudonymization (`[NAME_a1b2]`) and sanitize LLM replies on exit:
+### 2. Portkey.ai (Python SDK & BYOG Webhook)
+Keep conversation coherence with deterministic `HASH` pseudonymization (`[NAME_a1b2]`), sanitize LLM replies on exit, or point Portkey's Webhook Guardrail to `python serve_api.py` (`POST /portkey-webhook`):
 
 ```python
 from sovereign_pii import SovereignPIIPortkeyGuardrail
