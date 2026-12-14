@@ -1,14 +1,21 @@
 # SovereignPII v2: Air-Gapped Indian PII Defense & AI Token Gateway
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![PyPI version](https://img.shields.io/pypi/v/sovereign-pii.svg?color=10b981)](https://pypi.org/project/sovereign-pii/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rushin-07/sovereign-pii/blob/main/demo.ipynb)
 [![Hugging Face Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-rushin07%2Fsovereign--pii--indic--v1-yellow.svg)](https://huggingface.co/rushin07/sovereign-pii-indic-v1)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![DPDP Ready](https://img.shields.io/badge/Compliance-DPDP%202027-green.svg)](https://www.meity.gov.in)
 [![Air-Gapped](https://img.shields.io/badge/Egress-0%20Bytes%20Local-emerald.svg)](https://github.com/rushin-07/sovereign-pii)
 
 **SovereignPII** is an open-weight, hybrid (Deterministic + MuRIL Neural) PII detection and redaction gateway engineered for Indian fintech, healthcare, BPO, and enterprise AI workloads under **India's DPDP Act**.
 
 It runs **100% locally inside your VPC, gateway proxy, or CPU container** with zero external network calls—scrubbing customer identities **before** prompts ever reach OpenAI, Anthropic, Gemini, or external APIs via **LiteLLM** and **Portkey.ai**.
+
+<p align="center">
+  <img src="assets/ui_preview.png" alt="SovereignPII v2 Catching Spoken Hinglish Aadhaar and Phone Numbers Offline" width="100%"/>
+</p>
+
+> **Try it in 30 seconds for free:** Click **[Open in Colab](https://colab.research.google.com/github/rushin-07/sovereign-pii/blob/main/demo.ipynb)** above, or install with `pip install sovereign-pii`.
 
 ---
 
